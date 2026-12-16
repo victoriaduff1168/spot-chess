@@ -399,6 +399,13 @@
     $('rulesBtn').addEventListener('click', function () {
       var p = $('rulesPanel');
       p.style.display = p.style.display === 'block' ? 'none' : 'block';
+      if (p.style.display === 'block') p.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    var rsb = $('rulesBtnSetup');
+    if (rsb) rsb.addEventListener('click', function () {
+      var p = $('rulesPanel');
+      p.style.display = p.style.display === 'block' ? 'none' : 'block';
+      if (p.style.display === 'block') p.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
 })();
