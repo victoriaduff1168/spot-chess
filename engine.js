@@ -39,6 +39,39 @@
 (function (global) {
   'use strict';
 
+  // ---------- language ----------
+  // Player-visible strings come from window.I18N (i18n.js) when present;
+  // the English fallback below keeps the engine usable standalone (Node/tests).
+  var FALLBACK = {
+    reasonKingsLastCapture: 'Only the kings remain — the last capturer wins.',
+    reasonKingsDraw: 'Only the kings remain and no capture settles it — draw.',
+    reasonCheckmate: 'Checkmate.',
+    reasonStalemate: 'Stalemate — draw.',
+    reasonNoCapture: 'Draw — 20 full moves with no capture.',
+    reasonThreefold: 'Draw — threefold repetition.',
+    errNoPiece: 'No piece there.',
+    errNotYours: 'That is not your piece.',
+    errPickSquare: 'Pick a square to move to.',
+    errNotOnBoard: 'That square is not on the board.',
+    errOwnPiece: 'Your own piece is standing there.',
+    pawnsFirst: 'Pawns first — every pawn must move once before back pieces can move.',
+    errEmptySpot: 'That square is a red spot — no piece may land on an empty spot.',
+    errSpotProtected: 'That piece stands on a red spot — it cannot be captured there.',
+    errPawnBackward: 'Pawns never move backward.',
+    errPawnSideways: 'Pawns capture straight forward or diagonally forward only — no sideways captures.',
+    errBlockedNoGuidingLight: 'That pawn is blocked by a red spot — the Guiding Light hop is not available in this mode.',
+    errJumpFirstMoveOnly: 'A pawn may jump two squares only on its first move.',
+    errJumpBlocked: 'The jump is blocked — a pawn cannot hop over a piece in front of it.',
+    errLeavesKingInCheck: 'That move would leave your king in check.',
+    errPathBlocked: 'That path is blocked, or the piece cannot move that way.',
+    errKnightBlocked: 'The knight cannot land there — its straight path may be blocked.',
+    errCannotMove: 'That piece cannot move there.'
+  };
+  function tr(key) {
+    if (global.I18N && global.I18N.t) return global.I18N.t(key);
+    return FALLBACK[key] || key;
+  }
+
   // ---------- squares ----------
   function fileOf(sq) { return sq.charCodeAt(0) - 97; }        // a=0 .. h=7
   function rankOf(sq) { return sq.charCodeAt(1) - 48; }        // 1..8
@@ -443,27 +476,27 @@
       // only the two kings remain: last capturer wins, else draw
       if (st.lastCaptureBy) {
         return { over: true, winner: st.lastCaptureBy, draw: false, check: check,
-                 reason: 'Only the kings remain — the last capturer wins.' };
+                 reason: tr('reasonKingsLastCapture') };
       }
       return { over: true, winner: null, draw: true, check: check,
-               reason: 'Only the kings remain and no capture settles it — draw.' };
+               reason: tr('reasonKingsDraw') };
     }
     var moves = legalMoves(st, opts);
     if (moves.length === 0) {
       if (check) {
         return { over: true, winner: other(st.turn), draw: false, check: true,
-                 reason: 'Checkmate.' };
+                 reason: tr('reasonCheckmate') };
       }
       return { over: true, winner: null, draw: true, check: false,
-               reason: 'Stalemate — draw.' };
+               reason: tr('reasonStalemate') };
     }
     if (st.halfNoCapture >= 40) {
       return { over: true, winner: null, draw: true, check: check,
-               reason: 'Draw — 20 full moves with no capture.' };
+               reason: tr('reasonNoCapture') };
     }
     if ((st.rep[positionKey(st)] || 0) >= 3) {
       return { over: true, winner: null, draw: true, check: check,
-               reason: 'Draw — threefold repetition.' };
+               reason: tr('reasonThreefold') };
     }
     return { over: false, winner: null, draw: false, check: check, reason: '' };
   }
@@ -472,52 +505,52 @@
   // Best-effort reason why `from` -> `to` is not legal, for the banner.
   function explainIllegal(st, from, to, opts) {
     var piece = st.board[from];
-    if (!piece) return 'No piece there.';
-    if (piece.color !== st.turn) return 'That is not your piece.';
-    if (from === to) return 'Pick a square to move to.';
-    if (!sqExists(to)) return 'That square is not on the board.';
+    if (!piece) return tr('errNoPiece');
+    if (piece.color !== st.turn) return tr('errNotYours');
+    if (from === to) return tr('errPickSquare');
+    if (!sqExists(to)) return tr('errNotOnBoard');
     var target = st.board[to];
-    if (target && target.color === piece.color) return 'Your own piece is standing there.';
+    if (target && target.color === piece.color) return tr('errOwnPiece');
     if (backPiecesLocked(st, piece.color) && piece.type !== 'p') {
-      return 'Pawns first — every pawn must move once before back pieces can move.';
+      return tr('pawnsFirst');
     }
     if (!target && st.spots[to]) {
-      return 'That square is a red spot — no piece may land on an empty spot.';
+      return tr('errEmptySpot');
     }
     if (target && st.spots[to]) {
-      return 'That piece stands on a red spot — it cannot be captured there.';
+      return tr('errSpotProtected');
     }
     // pawn-specific plain-language cases
     if (piece.type === 'p') {
       var dir = piece.color === 'w' ? 1 : -1;
       var df = fileOf(to) - fileOf(from), dr = rankOf(to) - rankOf(from);
-      if (dr === -dir || (dr === 0 && df === 0)) return 'Pawns never move backward.';
+      if (dr === -dir || (dr === 0 && df === 0)) return tr('errPawnBackward');
       if (dr === 0 && df !== 0) {
-        return 'Pawns capture straight forward or diagonally forward only — no sideways captures.';
+        return tr('errPawnSideways');
       }
       if (dr === dir && df === 0 && !target && st.spots[to]) {
-        return 'That square is a red spot — no piece may land on an empty spot.';
+        return tr('errEmptySpot');
       }
       if (dr === 2 * dir && df === 0) {
         var midSq = makeSq(fileOf(from), rankOf(from) + dir);
         if (st.spots[midSq] && !st.board[midSq] && !opts.guidingLight) {
-          return 'That pawn is blocked by a red spot — the Guiding Light hop is not available in this mode.';
+          return tr('errBlockedNoGuidingLight');
         }
         if (piece.moved) {
-          return 'A pawn may jump two squares only on its first move.';
+          return tr('errJumpFirstMoveOnly');
         }
         if (st.board[midSq]) {
-          return 'The jump is blocked — a pawn cannot hop over a piece in front of it.';
+          return tr('errJumpBlocked');
         }
       }
     }
     var pseudo = pseudoMoves(st, from, opts);
     for (var i = 0; i < pseudo.length; i++) {
-      if (pseudo[i].to === to) return 'That move would leave your king in check.';
+      if (pseudo[i].to === to) return tr('errLeavesKingInCheck');
     }
-    if (piece.type === 'b' || piece.type === 'r') return 'That path is blocked, or the piece cannot move that way.';
-    if (piece.type === 'n') return 'The knight cannot land there — its straight path may be blocked.';
-    return 'That piece cannot move there.';
+    if (piece.type === 'b' || piece.type === 'r') return tr('errPathBlocked');
+    if (piece.type === 'n') return tr('errKnightBlocked');
+    return tr('errCannotMove');
   }
 
   var api = {

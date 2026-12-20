@@ -10,8 +10,15 @@
   var E = window.SpotChess;
 
   var GLYPHS = { k: '♚', r: '♜', n: '♞', b: '♝', p: '♟' };
-  var NAMES = { k: 'King', r: 'Rook', n: 'Knight', b: 'Bishop', p: 'Pawn' };
   var VALUES = { p: 100, n: 300, b: 320, r: 500, k: 100000 };
+
+  // ---------- language ----------
+  function T(key, params) {
+    if (window.I18N && window.I18N.t) return window.I18N.t(key, params);
+    return key;
+  }
+  function pieceName(type) { return T('piece_' + type); }
+  function colorName(color) { return T(color === 'w' ? 'white' : 'black'); }
 
   // ---------- settings / state ----------
   var settings = {
@@ -80,8 +87,8 @@
   function notation(move, pieceType) {
     var s = move.from + (move.capture ? '×' : '–') + move.to;
     if (move.promo) s += '=' + (pendingPromoChoice || 'R').toUpperCase();
-    if (move.hop) s += ' (Guiding Light)';
-    if (move.jump2) s += ' (jump)';
+    if (move.hop) s += ' (' + T('noteGuidingLight') + ')';
+    if (move.jump2) s += ' (' + T('noteJump') + ')';
     return s;
   }
   var pendingPromoChoice = null;
@@ -107,7 +114,7 @@
   function maybeComputerMove() {
     if (settings.mode !== 'computer' || gameOver) return;
     if (state.turn === settings.humanColor) return;
-    setStatus('Computer is thinking…');
+    setStatus(T('thinking'));
     setTimeout(function () {
       var move = chooseComputerMove();
       if (move) doMove(move, bestPromo());
@@ -236,7 +243,7 @@
         var shield = document.createElement('span');
         shield.className = 'shield';
         shield.textContent = '🛡';
-        shield.title = 'Protected on a red spot — cannot be captured';
+        shield.title = T('shieldTitle');
         d.appendChild(shield);
       }
     }
@@ -251,15 +258,15 @@
 
   function renderPanels() {
     var status = E.gameStatus(state, opts());
-    var turnName = state.turn === 'w' ? 'White' : 'Black';
+    var turnName = colorName(state.turn);
     if (status.over) {
-      if (status.draw) setStatus('Game over — draw. ' + status.reason);
-      else setStatus('Game over — ' + (status.winner === 'w' ? 'White' : 'Black') + ' wins! ' + status.reason);
+      if (status.draw) setStatus(T('gameOverDraw', { reason: status.reason }));
+      else setStatus(T('gameOverWin', { winner: colorName(status.winner), reason: status.reason }));
     } else {
       var who = settings.mode === 'computer'
-        ? (state.turn === settings.humanColor ? 'Your move (' + turnName + ')' : 'Computer (' + turnName + ')')
-        : turnName + ' to move';
-      setStatus(who + (status.check ? ' — CHECK!' : ''));
+        ? (state.turn === settings.humanColor ? T('yourMove', { color: turnName }) : T('computerTurn', { color: turnName }))
+        : T('toMove', { color: turnName });
+      setStatus(who + (status.check ? T('checkSuffix') : ''));
       statusEl.classList.toggle('check', !!status.check);
     }
     if (status.over) statusEl.classList.remove('check');
@@ -268,9 +275,8 @@
     capWEl.textContent = capturedText('w');
     capBEl.textContent = capturedText('b');
     modeLabelEl.textContent = settings.mode === 'pass'
-      ? 'Pass & Play'
-      : 'Vs Computer — ' + settings.difficulty[0].toUpperCase() + settings.difficulty.slice(1) +
-        ' (you are ' + (settings.humanColor === 'w' ? 'White' : 'Black') + ')';
+      ? T('passPlayShort')
+      : T('modeComputerLabel', { difficulty: T(settings.difficulty), color: colorName(settings.humanColor) });
 
     historyEl.innerHTML = '';
     for (var i = 0; i < history.length; i += 2) {
@@ -322,10 +328,10 @@
     if (!selectedMoves.length) {
       var piece = state.board[sq];
       if (piece && piece.type !== 'p' && E.backPiecesLocked(state, piece.color)) {
-        setMessage('Pawns first — every pawn must move once before back pieces can move.');
+        setMessage(T('pawnsFirst'));
         sndBad();
       } else {
-        setMessage(NAMES[piece.type] + ' has no legal moves right now.');
+        setMessage(T('noMoves', { piece: pieceName(piece.type) }));
       }
     } else {
       setMessage('');
@@ -337,11 +343,15 @@
   function askPromotion(move) {
     pendingPromo = move;
     var box = $('promoBox');
-    box.innerHTML = '<div class="promo-title">Promote to:</div>';
+    box.innerHTML = '';
+    var promoTitle = document.createElement('div');
+    promoTitle.className = 'promo-title';
+    promoTitle.textContent = T('promoteTo');
+    box.appendChild(promoTitle);
     ['n', 'r', 'b'].forEach(function (t) {
       var b = document.createElement('button');
       b.className = 'promo-btn';
-      b.textContent = GLYPHS[t] + ' ' + NAMES[t];
+      b.textContent = GLYPHS[t] + ' ' + pieceName(t);
       b.addEventListener('click', function () {
         var m = pendingPromo;
         pendingPromo = null;
@@ -394,7 +404,13 @@
     });
     $('soundBtn').addEventListener('click', function () {
       settings.sound = !settings.sound;
-      $('soundBtn').textContent = settings.sound ? '🔊 Sound on' : '🔇 Sound off';
+      $('soundBtn').textContent = settings.sound ? T('soundOn') : T('soundOff');
+    });
+    document.addEventListener('spotchess-langchange', function () {
+      // i18n.apply() already refreshed the static labels; re-render the
+      // dynamic ones (status, mode label, sound button) in the new language.
+      $('soundBtn').textContent = settings.sound ? T('soundOn') : T('soundOff');
+      if (state) render();
     });
     $('rulesBtn').addEventListener('click', function () {
       var p = $('rulesPanel');

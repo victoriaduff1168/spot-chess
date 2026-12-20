@@ -9,45 +9,60 @@
 <body>
   <header>
     <h1>Spot Chess</h1>
-    <div class="byline">by V. Duff — Chess with a twist</div>
+    <div class="byline" data-i18n="byline">by V. Duff — Chess with a twist</div>
   </header>
 
   <!-- ===== setup screen ===== -->
   <section id="setup" class="card">
-    <h2>New game</h2>
+    <h2 data-i18n="newGame">New game</h2>
 
     <div class="block">
-      <div class="block-title">Mode</div>
-      <label><input type="radio" name="mode" value="computer" checked> Vs Computer</label>
-      <label><input type="radio" name="mode" value="pass"> Pass &amp; Play (2 players, one screen)</label>
+      <div class="block-title" data-i18n="language">Language</div>
+      <select id="langSelect" class="lang-select">
+        <option value="en">English</option>
+        <option value="es">Español</option>
+        <option value="pt">Português</option>
+        <option value="fr">Français</option>
+        <option value="de">Deutsch</option>
+        <option value="ru">Русский</option>
+        <option value="hi">हिन्दी</option>
+        <option value="ja">日本語</option>
+        <option value="tl">Tagalog</option>
+      </select>
+    </div>
+
+    <div class="block">
+      <div class="block-title" data-i18n="mode">Mode</div>
+      <label><input type="radio" name="mode" value="computer" checked> <span data-i18n="modeComputer">Vs Computer</span></label>
+      <label><input type="radio" name="mode" value="pass"> <span data-i18n="modePass">Pass &amp; Play (2 players, one screen)</span></label>
     </div>
 
     <div class="block" id="difficultyBlock">
-      <div class="block-title">Difficulty</div>
-      <label><input type="radio" name="difficulty" value="easy"> Easy</label>
-      <label><input type="radio" name="difficulty" value="mid" checked> Mid</label>
-      <label><input type="radio" name="difficulty" value="pro"> Pro</label>
-      <div class="hint">The Guiding Light pawn hop is available on Mid and Pro — on Easy, a pawn blocked by a red spot stays blocked.</div>
+      <div class="block-title" data-i18n="difficulty">Difficulty</div>
+      <label><input type="radio" name="difficulty" value="easy"> <span data-i18n="easy">Easy</span></label>
+      <label><input type="radio" name="difficulty" value="mid" checked> <span data-i18n="mid">Mid</span></label>
+      <label><input type="radio" name="difficulty" value="pro"> <span data-i18n="pro">Pro</span></label>
+      <div class="hint" data-i18n="difficultyHint">The Guiding Light pawn hop is available on Mid and Pro — on Easy, a pawn blocked by a red spot stays blocked.</div>
     </div>
 
     <div class="block" id="colourBlock">
-      <div class="block-title">Play as</div>
-      <label><input type="radio" name="colour" value="w" checked> White</label>
-      <label><input type="radio" name="colour" value="b"> Black</label>
+      <div class="block-title" data-i18n="playAs">Play as</div>
+      <label><input type="radio" name="colour" value="w" checked> <span data-i18n="white">White</span></label>
+      <label><input type="radio" name="colour" value="b"> <span data-i18n="black">Black</span></label>
     </div>
 
     <div class="block" id="flipBlock" style="display:none">
-      <label><input type="checkbox" id="autoFlip"> Auto-flip board between turns (Pass &amp; Play)</label>
+      <label><input type="checkbox" id="autoFlip"> <span data-i18n="autoFlip">Auto-flip board between turns (Pass &amp; Play)</span></label>
     </div>
 
-    <button id="startBtn" class="big-btn">Start game</button>
-    <button id="rulesBtnSetup" class="ghost-btn">How to play</button>
+    <button id="startBtn" class="big-btn" data-i18n="startGame">Start game</button>
+    <button id="rulesBtnSetup" class="ghost-btn" data-i18n="howToPlay">How to play</button>
   </section>
 
   <!-- ===== game screen ===== -->
   <section id="game" style="display:none">
     <div id="modeLabel" class="mode-label"></div>
-    <div id="status" class="status">White to move</div>
+    <div id="status" class="status" data-i18n="initialStatus">White to move</div>
     <div id="message" class="message" style="display:none"></div>
 
     <div id="boardWrap">
@@ -57,59 +72,60 @@
     <div id="promoBox" class="promo-box" style="display:none"></div>
 
     <div class="stats card">
-      <div>🔴 Red spots: <strong id="spotCount">0</strong></div>
-      <div>Captured by White: <strong id="capByWhite">0</strong></div>
-      <div>Captured by Black: <strong id="capByBlack">0</strong></div>
+      <div>🔴 <span data-i18n="redSpots">Red spots:</span> <strong id="spotCount">0</strong></div>
+      <div><span data-i18n="capturedByWhite">Captured by White:</span> <strong id="capByWhite">0</strong></div>
+      <div><span data-i18n="capturedByBlack">Captured by Black:</span> <strong id="capByBlack">0</strong></div>
     </div>
 
     <div class="controls">
-      <button id="newGameBtn">New game</button>
-      <button id="flipBtn">Flip board</button>
-      <button id="soundBtn">🔊 Sound on</button>
-      <button id="rulesBtn">Rules</button>
+      <button id="newGameBtn" data-i18n="newGame">New game</button>
+      <button id="flipBtn" data-i18n="btnFlip">Flip board</button>
+      <button id="soundBtn" data-i18n="soundOn">🔊 Sound on</button>
+      <button id="rulesBtn" data-i18n="btnRules">Rules</button>
     </div>
 
     <div class="card history-card">
-      <div class="block-title">Moves</div>
+      <div class="block-title" data-i18n="movesTitle">Moves</div>
       <div id="history"></div>
     </div>
   </section>
 
   <!-- ===== rules panel ===== -->
   <section id="rulesPanel" class="card rules" style="display:none">
-    <h2>How Spot Chess works</h2>
-    <p><strong>The board</strong> is snug at the ends and wide in the middle: ranks 8, 7, 2 and 1
+    <h2 data-i18n="rulesTitle">How Spot Chess works</h2>
+    <p data-i18n-html="rules1"><strong>The board</strong> is snug at the ends and wide in the middle: ranks 8, 7, 2 and 1
     have only files c–f; ranks 6–3 run the full a–h. Missing squares block sliders' lines.</p>
-    <p><strong>The armies</strong> are small — rook, knight, king, bishop and four pawns each.
+    <p data-i18n-html="rules2"><strong>The armies</strong> are small — rook, knight, king, bishop and four pawns each.
     There are <strong>no queens</strong>. White: Rc1 Nd1 Ke1 Bf1, pawns c2 d2 e2 f2. Black mirrors it.</p>
-    <p><strong>Pawns first:</strong> every one of your pawns must move at least once before any
+    <p data-i18n-html="rules3"><strong>Pawns first:</strong> every one of your pawns must move at least once before any
     back piece (rook, knight, king, bishop) may move. A pawn captured before it moved doesn't count.</p>
-    <p><strong>Red spots:</strong> when a piece is captured, the square it died on turns bright red
+    <p data-i18n-html="rules4"><strong>Red spots:</strong> when a piece is captured, the square it died on turns bright red
     for the rest of the game. The capturing piece stands on the spot and <strong>cannot be captured
     while it stands there</strong>. Once a spot is empty, nobody may land on it again — but pieces
     may pass over it. A piece on a spot counts as empty for the opposing side: enemy sliders pass
     right through it, though it still blocks its own side's sliders.</p>
-    <p><strong>Pawns</strong> move one square straight ahead; two squares on their first move only,
+    <p data-i18n-html="rules5"><strong>Pawns</strong> move one square straight ahead; two squares on their first move only,
     and not over a piece in front. They capture straight forward and diagonally forward only —
     never sideways, never backward. No en passant.</p>
-    <p><strong>The Guiding Light:</strong> if a sealed red spot sits directly in front of a pawn,
+    <p data-i18n-html="rules6"><strong>The Guiding Light:</strong> if a sealed red spot sits directly in front of a pawn,
     the pawn may hop over it to the empty square beyond. Plain move only — no capturing on the hop —
     and never over two reds in a row. (Not available on Easy difficulty.)</p>
-    <p><strong>Knights</strong> move in the usual L (jumping anything) or three squares straight —
+    <p data-i18n-html="rules7"><strong>Knights</strong> move in the usual L (jumping anything) or three squares straight —
     but the straight path must be open: spots count as open, ordinary pieces block.</p>
-    <p><strong>Rooks</strong> slide in straight lines as usual, and may also capture a piece on a
+    <p data-i18n-html="rules8"><strong>Rooks</strong> slide in straight lines as usual, and may also capture a piece on a
     diagonally adjacent square (take-only — it can't just move diagonally).</p>
-    <p><strong>Promotion:</strong> a pawn reaching the far end becomes a knight, rook or bishop —
+    <p data-i18n-html="rules9"><strong>Promotion:</strong> a pawn reaching the far end becomes a knight, rook or bishop —
     never a queen. Promoting by capture leaves a red spot and the new piece stands protected;
     promoting without a capture leaves no spot.</p>
-    <p><strong>Check &amp; winning:</strong> a king on a red spot is still in check and must answer
+    <p data-i18n-html="rules10"><strong>Check &amp; winning:</strong> a king on a red spot is still in check and must answer
     it; cornered in check there is checkmate, not stalemate. Checkmate wins as usual. If only the
     two kings remain, whoever made the last capture wins. Draws: stalemate, threefold repetition,
     or 20 full moves with no capture.</p>
-    <p class="credit">Spot Chess © 2026 V. Duff. Invented December 2, 2026.</p>
+    <p class="credit" data-i18n="rulesCredit">Spot Chess © 2026 V. Duff. Invented December 2, 2026.</p>
   </section>
 
   <script src="discord-loader.js"></script>
+  <script src="i18n.js"></script>
   <script src="engine.js"></script>
   <script src="script.js"></script>
 </body>
